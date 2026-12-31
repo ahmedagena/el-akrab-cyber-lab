@@ -142,7 +142,7 @@ class SafeWebsiteAuditor {
             add(title, "Low", url, "لم يتم رصد ترويسة $key في الاستجابة المفحوصة.", "اضبط الترويسة بعد اختبار توافقها مع التطبيق.") }
         val server = headers.entries.firstOrNull { it.key.equals("Server", true) }?.value
         if (!server.isNullOrBlank()) add("Server header disclosed", "Informational", url, "الخادم يعلن قيمة Server: ${server.take(120)}", "قلل تفاصيل بصمة الخادم إذا لم تكن مطلوبة.")
-        val cookies = headers.entries.filter { it.key.equals("Set-Cookie", true) }.values
+        val cookies = headers.entries.filter { it.key.equals("Set-Cookie", true) }.map { it.value }
         cookies.forEach { c ->
             if (!c.contains("; Secure", true)) add("Cookie without Secure attribute", "Low", url, "تم رصد Set-Cookie دون Secure.", "أضف Secure للكوكيز التي يجب إرسالها عبر HTTPS فقط.")
             if (!c.contains("HttpOnly", true)) add("Cookie without HttpOnly", "Informational", url, "تم رصد كوكي لا يعلن HttpOnly.", "استخدم HttpOnly للكوكيز التي لا تحتاج JavaScript للوصول إليها.")
